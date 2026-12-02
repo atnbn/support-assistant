@@ -1,0 +1,60 @@
+# Persönliche Lernbegleitung (bleibt lokal)
+/AGENTS.md
+/agentlog.md
+/PROFILE.md
+/LEARNING_PLAN.md
+/NEXT.md
+/PROGRESS.md
+/SESSION_LOG.md
+/JOB_SEARCH.md
+/LOCAL_README.md
+/private/
+
+# Bestehende eigenständige Python-Übung
+/test.py
+
+# Zugangsdaten und lokale Umgebungsvariablen
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# JavaScript / TypeScript: Abhängigkeiten und erzeugte Dateien
+node_modules/
+.next/
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+.vercel/
+.turbo/
+
+# Python: lokale Umgebungen und Caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Lokale Logs und temporäre Dateien
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Lokale Agenten- und Werkzeugdateien auch in Unterordnern
+AGENTS.md
+CLAUDE.md
+.codex/
+.claude/
+.taste-skill/
+
+# Local Vitest artifacts
+.vitest/
