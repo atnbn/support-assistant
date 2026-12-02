@@ -1,3 +1,5 @@
+import type { Category } from "./normalize-categories";
+
 export type AnalysisSource = {
   id: string;
   title: string;
@@ -9,6 +11,7 @@ export type AnalysisResult = {
   needsClarification: boolean;
   replyDraft: string;
   sources: AnalysisSource[];
+  uncoveredCategories: Category[];
 };
 
 export function isAnalysisResult(value: unknown): value is AnalysisResult {
@@ -35,7 +38,16 @@ export function isAnalysisResult(value: unknown): value is AnalysisResult {
     typeof value.replyDraft === "string" &&
     "sources" in value &&
     Array.isArray(value.sources) &&
-    value.sources.every(isAnalysisSource)
+    value.sources.every(isAnalysisSource) &&
+    "uncoveredCategories" in value &&
+    Array.isArray(value.uncoveredCategories) &&
+    value.uncoveredCategories.every(
+      (category) =>
+        category === "login" ||
+        category === "payment" ||
+        category === "delivery" ||
+        category === "other",
+    )
   );
 }
 

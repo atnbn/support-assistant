@@ -218,6 +218,20 @@ export default function Home() {
                   ) : (
                     <p>Keine passenden Demo-Artikel vorhanden.</p>
                   )}
+                  {result.uncoveredCategories.length > 0 && (
+                    <section>
+                      <h3>Fehlende Wissensgrundlage</h3>
+                      <p>
+                        Für folgende Anliegen sind keine passenden Demo-Artikel
+                        vorhanden:
+                      </p>
+                      <ul>
+                        {result.uncoveredCategories.map((category) => (
+                          <li key={category}>{categoryLabels[category]}</li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
                   <div className="result-group">
                     <h3>Zusammenfassung</h3>
                     <p>{result.summary}</p>

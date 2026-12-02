@@ -11,6 +11,7 @@ const analysisSchema = z.object({
 import {
   findArticlesByCategories,
   formatKnowledgeContext,
+  findUncoveredCategories,
 } from "../../lib/knowledge";
 
 const replySchema = z.object({
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
         title: article.title,
       };
     });
-
+    const uncoveredCategories = findUncoveredCategories(categories, articles);
     if (articles.length === 0) {
       return Response.json({
         received: {
@@ -103,6 +104,7 @@ export async function POST(request: Request) {
           replyDraft:
             "Vielen Dank für Ihre Nachricht. Bitte ergänzen Sie zur weiteren Klärung relevante Angaben, beispielsweise eine Bestellnummer oder eine genaue Fehlermeldung, sofern vorhanden.",
           sources,
+          uncoveredCategories,
         },
       });
     }
@@ -120,12 +122,17 @@ export async function POST(request: Request) {
         Supportmitarbeiter anhand der bereitgestellten Demo-Artikel.
         Unter replyDraft steht der direkt an den Kunden gerichtete Entwurf.
         Verwende keine zeitlichen Zusagen wie „schnell“, „umgehend“
-oder „unverzüglich“, sofern die Quellen diese nicht ausdrücklich vorgeben.
+        oder „unverzüglich“, sofern die Quellen diese nicht ausdrücklich vorgeben.
+        uncoveredCategories nennt Anliegen ohne passende Wissensartikel.
+        Erfinde für diese Anliegen keine fachlichen Lösungen oder Richtlinien.
+        Bitte dafür neutral um relevante Angaben zur weiteren Klärung und
+        berücksichtige sie ausdrücklich, statt sie zu übergehen.
 
         `,
       input: JSON.stringify({
         customerMessage: message,
         knowledgeContext,
+        uncoveredCategories,
       }),
       max_output_tokens: 300,
       text: {
@@ -141,6 +148,7 @@ oder „unverzüglich“, sofern die Quellen diese nicht ausdrücklich vorgeben.
           replyDraft: draft.output_parsed.replyDraft,
           sources,
           nextStep: draft.output_parsed.nextStep,
+          uncoveredCategories,
         },
       });
     } else {

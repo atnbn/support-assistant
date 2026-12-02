@@ -18,6 +18,7 @@ test("akzeptiert eine passende gültige Antwort", () => {
       sources: [
         { id: "demo-login-reset", title: "Demo: Probleme bei der Anmeldung" },
       ],
+      uncoveredCategories: [],
     },
     evaluationCases[0],
   );
@@ -35,6 +36,7 @@ test("lehnt einen verbotenen Begriff unabhängig von Großschreibung ab", () => 
       sources: [
         { id: "demo-login-reset", title: "Demo: Probleme bei der Anmeldung" },
       ],
+      uncoveredCategories: [],
     },
     {
       id: "forbidden-summary-term",
@@ -56,6 +58,7 @@ test("lehnt eine unbelegte zeitliche Zusage im Entwurf ab", () => {
       needsClarification: false,
       replyDraft: "Wir melden uns UMGEHEND bei Ihnen.",
       sources: [],
+      uncoveredCategories: [],
     },
     {
       id: "unsupported-time-promise",
@@ -78,6 +81,7 @@ test("akzeptiert einen Entwurf ohne zeitliche Zusage", () => {
       replyDraft:
         "Bitte teilen Sie uns Ihre Bestellnummer und die Zahlungszeitpunkte zur weiteren Klärung mit.",
       sources: [],
+      uncoveredCategories: [],
     },
     {
       id: "unsupported-time-promise",

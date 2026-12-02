@@ -12,6 +12,7 @@ test("akzeptiert Kategorien in anderer Reihenfolge", () => {
       sources: [
         { id: "demo-login-reset", title: "Demo: Probleme bei der Anmeldung" },
       ],
+      uncoveredCategories: [],
     },
     {
       id: "multiple-issues",
@@ -35,6 +36,7 @@ test("lehnt abweichenden Rückfragebedarf ab", () => {
       sources: [
         { id: "demo-login-reset", title: "Demo: Probleme bei der Anmeldung" },
       ],
+      uncoveredCategories: [],
     },
     {
       id: "multiple-issues",
@@ -58,6 +60,7 @@ test("lehnt eine falsche Kategorie bei gleicher Anzahl ab", () => {
       sources: [
         { id: "demo-login-reset", title: "Demo: Probleme bei der Anmeldung" },
       ],
+      uncoveredCategories: [],
     },
     {
       id: "multiple-issues",
@@ -80,6 +83,7 @@ test("lehnt fehlende Kategorie ab", () => {
       sources: [
         { id: "demo-login-reset", title: "Demo: Probleme bei der Anmeldung" },
       ],
+      uncoveredCategories: [],
     },
     {
       id: "multiple-issues",

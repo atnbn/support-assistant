@@ -40,3 +40,11 @@ export function formatKnowledgeContext(articles: KnowledgeArticle[]): string {
     })
     .join("\n\n");
 }
+export function findUncoveredCategories(
+  categories: Category[],
+  articles: KnowledgeArticle[],
+): Category[] {
+  return categories.filter(
+    (category) => !articles.some((article) => article.category === category),
+  );
+}
