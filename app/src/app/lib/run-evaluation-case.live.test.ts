@@ -8,8 +8,15 @@ test.skipIf(!endpoint).each(evaluationCases)(
   "KI erfüllt die Erwartungen: $id",
   async (evaluationCase) => {
     if (!endpoint) throw new Error("Evaluationsadresse fehlt.");
-
-    const passed = await runEvaluationCase(evaluationCase, endpoint);
+    const accessToken = process.env.EVALUATION_ACCESS_TOKEN;
+    if (!accessToken) {
+      throw new Error("EVALUATION_ACCESS_TOKEN fehlt.");
+    }
+    const passed = await runEvaluationCase(
+      evaluationCase,
+      endpoint,
+      accessToken,
+    );
 
     expect(passed).toBe(true);
   },

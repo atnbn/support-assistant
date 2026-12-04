@@ -47,9 +47,14 @@ Im selben Verzeichnis eine `.env.local` anlegen:
 
 ```env
 OPENAI_API_KEY=dein_api_schluessel
+DEMO_ACCESS_TOKEN=dein_zufaelliger_demo_zugangscode
 ```
 
-Die Datei ist von Git ausgeschlossen. API-Schlüssel ausschließlich serverseitig verwenden und niemals veröffentlichen.
+Die Datei ist von Git ausgeschlossen. API-Schlüssel und Demo-Zugangscode niemals veröffentlichen. Der OpenAI-API-Schlüssel wird ausschließlich serverseitig verwendet.
+
+Für Analysen ist ein Demo-Zugangscode erforderlich. Er wird im Formular eingegeben und serverseitig geprüft. Ohne konfigurierten oder passenden Code antwortet der Endpunkt mit Status 401. Der Demo-Code ist unabhängig vom OpenAI-API-Schlüssel.
+
+Für den lokalen Start beide Platzhalter durch eigene Werte ersetzen. Den Demo-Code später in das Zugangsfeld der Anwendung eingeben. Nach Änderungen an `.env.local` den Entwicklungsserver neu starten.
 
 Entwicklungsserver starten:
 
@@ -110,27 +115,31 @@ src/app/lib/evaluation-cases.ts
 
 Sie definieren Eingaben, erwartete Kategorien, erwarteten Rückfragebedarf und optional verbotene Begriffe in Zusammenfassung oder Antwortentwurf.
 
-Der Entwicklungsserver muss während der Live-Evaluation laufen. In einem zweiten PowerShell-Terminal im Verzeichnis `app` ausführen; den Port an die Serveradresse anpassen:
+Der Entwicklungsserver muss während der Live-Evaluation laufen. In einem zweiten PowerShell-Terminal im Verzeichnis `app` ausführen; den Port an die Serveradresse anpassen. Zuerst nur den lokalen Demo-Code aus `.env.local` in die Zwischenablage kopieren, ohne Variablennamen oder `Bearer`-Präfix:
 
 ```powershell
 $env:EVALUATION_ENDPOINT = "http://localhost:3000/api/analyze"
+$env:EVALUATION_ACCESS_TOKEN = Get-Clipboard
 
 try {
   npm test -- run-evaluation-case.live.test.ts --reporter=verbose
 } finally {
-  Remove-Item Env:\EVALUATION_ENDPOINT
+  Remove-Item Env:\EVALUATION_ENDPOINT -ErrorAction SilentlyContinue
+  Remove-Item Env:\EVALUATION_ACCESS_TOKEN -ErrorAction SilentlyContinue
 }
 ```
 
-Einzelnen Fall anhand seiner ID ausführen:
+Einzelnen Fall anhand seiner ID ausführen. Dafür ebenfalls zuerst nur den lokalen Demo-Code in die Zwischenablage kopieren:
 
 ```powershell
 $env:EVALUATION_ENDPOINT = "http://localhost:3000/api/analyze"
+$env:EVALUATION_ACCESS_TOKEN = Get-Clipboard
 
 try {
   npm test -- run-evaluation-case.live.test.ts -t "double-withdraw" --reporter=verbose
 } finally {
-  Remove-Item Env:\EVALUATION_ENDPOINT
+  Remove-Item Env:\EVALUATION_ENDPOINT -ErrorAction SilentlyContinue
+  Remove-Item Env:\EVALUATION_ACCESS_TOKEN -ErrorAction SilentlyContinue
 }
 ```
 

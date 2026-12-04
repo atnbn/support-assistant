@@ -1,8 +1,11 @@
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
-const openai = new OpenAI();
 import { normalizeCategories } from "../../lib/normalize-categories";
+import { isDemoAuthorized } from "../../lib/demo-access";
+
+const openai = new OpenAI();
+
 const analysisSchema = z.object({
   summary: z.string(),
   categories: z.array(z.enum(["login", "payment", "delivery", "other"])),
@@ -22,6 +25,20 @@ const replySchema = z.object({
 export async function POST(request: Request) {
   // JSON aus der Anfrage lesen und eine Antwort zurückgeben.
   let req;
+  const authorization = request.headers.get("authorization");
+  const expectedToken = process.env.DEMO_ACCESS_TOKEN;
+
+  if (!isDemoAuthorized(authorization, expectedToken)) {
+    return Response.json(
+      { error: "Ein gültiger Demo-Zugangscode ist erforderlich." },
+      {
+        status: 401,
+        headers: {
+          "WWW-Authenticate": 'Bearer realm="support-demo"',
+        },
+      },
+    );
+  }
 
   try {
     req = await request.json();

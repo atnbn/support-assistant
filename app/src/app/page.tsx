@@ -18,7 +18,7 @@ export default function Home() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [copyMessage, setCopyMessage] = useState("");
   const messageRef = useRef<HTMLTextAreaElement>(null);
-
+  const [demoAccess, setDemoAccess] = useState("");
   async function handleAnalyse(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isLoading) return;
@@ -32,13 +32,21 @@ export default function Home() {
       return setError("Bitte höchstens 2000 Zeichen eingeben.");
     }
 
+    if (demoAccess.trim() === "") {
+      setError("Bitte einen Demo-Zugangscode eingeben");
+      return;
+    }
+
     setError("");
     const requestBody = JSON.stringify({ message: text });
     setIsLoading(true);
     try {
       const response = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${demoAccess.trim()}`,
+        },
         body: requestBody,
       });
       const data = await response.json();
@@ -132,6 +140,17 @@ export default function Home() {
               <p>Füge die Nachricht ein, die du bearbeiten möchtest.</p>
             </div>
             <form onSubmit={handleAnalyse} aria-busy={isLoading}>
+              <label htmlFor="demo-access">Demo-Zugangscode</label>
+              <input
+                id="demo-access"
+                name="demo-access"
+                type="password"
+                autoComplete="off"
+                value={demoAccess}
+                disabled={isLoading}
+                onChange={(event) => setDemoAccess(event.currentTarget.value)}
+              />
+
               <label htmlFor="support-message">Supportanfrage</label>
               <textarea
                 id="support-message"

@@ -1,4 +1,4 @@
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi, afterEach } from "vitest";
 import { POST } from "./route";
 
 const { parseMock } = vi.hoisted(() => ({
@@ -13,6 +13,11 @@ vi.mock("openai", () => ({
 
 beforeEach(() => {
   parseMock.mockReset();
+  vi.stubEnv("DEMO_ACCESS_TOKEN", "test-code");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 test("überspringt den zweiten Modellaufruf ohne passende Artikel", async () => {
@@ -28,7 +33,10 @@ test("überspringt den zweiten Modellaufruf ohne passende Artikel", async () => 
 
   const request = new Request("http://localhost/api/analyze", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-code",
+    },
     body: JSON.stringify({ message: "Mein Paket fehlt." }),
   });
 
@@ -48,7 +56,10 @@ test("liefert 502 bei fehlgeschlagenem Modellaufruf", async () => {
   parseMock.mockRejectedValueOnce(new Error("Simulierter API-Ausfall"));
   const request = new Request("http://localhost/api/analyze", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-code",
+    },
     body: JSON.stringify({ message: "Mein Paket fehlt." }),
   });
 
@@ -80,7 +91,10 @@ test("erstellt mit passendem Artikel einen Antwortentwurf", async () => {
 
   const request = new Request("http://localhost/api/analyze", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-code",
+    },
     body: JSON.stringify({
       message: "Meine Bestellung wurde doppelt abgebucht.",
     }),
@@ -115,7 +129,10 @@ test("liefert 502 bei fehlgeschlagenem Antwortentwurf", async () => {
 
   const request = new Request("http://localhost/api/analyze", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-code",
+    },
     body: JSON.stringify({
       message: "Meine Bestellung wurde doppelt abgebucht.",
     }),
@@ -146,7 +163,10 @@ test("liefert 502 bei unvollständigem Antwortentwurf", async () => {
 
   const request = new Request("http://localhost/api/analyze", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-code",
+    },
     body: JSON.stringify({
       message: "Meine Bestellung wurde doppelt abgebucht.",
     }),
@@ -157,4 +177,64 @@ test("liefert 502 bei unvollständigem Antwortentwurf", async () => {
   expect(response.status).toBe(502);
   expect(data.error).toBe("Der Antwortentwurf konnte nicht erstellt werden.");
   expect(parseMock).toHaveBeenCalledTimes(2);
+});
+
+test("verweigert Zugang ohne Authorization-Header", async () => {
+  const request = new Request("http://localhost/api/analyze", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      message: "Meine Bestellung wurde doppelt abgebucht.",
+    }),
+  });
+
+  const response = await POST(request);
+  const data = await response.json();
+
+  expect(response.status).toBe(401);
+  expect(data.error).toBe("Ein gültiger Demo-Zugangscode ist erforderlich.");
+  expect(parseMock).not.toHaveBeenCalled();
+});
+
+test("verweigert Zugang mit falschem Code", async () => {
+  const request = new Request("http://localhost/api/analyze", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer falsch",
+    },
+    body: JSON.stringify({
+      message: "Meine Bestellung wurde doppelt abgebucht.",
+    }),
+  });
+
+  const response = await POST(request);
+  const data = await response.json();
+
+  expect(response.status).toBe(401);
+  expect(data.error).toBe("Ein gültiger Demo-Zugangscode ist erforderlich.");
+  expect(parseMock).not.toHaveBeenCalled();
+});
+
+test("verweigert Zugang ohne konfigurierten Demo-Code", async () => {
+  vi.stubEnv("DEMO_ACCESS_TOKEN", undefined);
+  const request = new Request("http://localhost/api/analyze", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-code",
+    },
+    body: JSON.stringify({
+      message: "Meine Bestellung wurde doppelt abgebucht.",
+    }),
+  });
+
+  const response = await POST(request);
+  const data = await response.json();
+
+  expect(response.status).toBe(401);
+  expect(data.error).toBe("Ein gültiger Demo-Zugangscode ist erforderlich.");
+  expect(parseMock).not.toHaveBeenCalled();
 });

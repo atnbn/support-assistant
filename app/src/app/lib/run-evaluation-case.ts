@@ -4,10 +4,14 @@ import { evaluateResponse } from "./evaluate-response";
 export async function runEvaluationCase(
   expected: EvaluationCase,
   endpoint: string,
+  accessToken: string,
 ): Promise<boolean> {
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
     body: JSON.stringify({ message: expected.input }),
   });
 
