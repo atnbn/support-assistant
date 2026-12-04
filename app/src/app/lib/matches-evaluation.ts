@@ -14,5 +14,19 @@ export function matchesEvaluation(
     actual.categories.includes(category),
   );
 
-  return clarificationMatches && sameCategoryCount && allCategoriesMatch;
+  const expectedUncovered = expected.expectedUncoveredCategories;
+
+  const coverageMatches =
+    expectedUncovered === undefined ||
+    (actual.uncoveredCategories.length === expectedUncovered.length &&
+      expectedUncovered.every((category) =>
+        actual.uncoveredCategories.includes(category),
+      ));
+
+  return (
+    clarificationMatches &&
+    sameCategoryCount &&
+    allCategoriesMatch &&
+    coverageMatches
+  );
 }

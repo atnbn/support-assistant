@@ -7,6 +7,7 @@ export type EvaluationCase = {
   expectedNeedsClarification: boolean;
   forbiddenSummaryTerms?: string[];
   forbiddenReplyTerms?: string[];
+  expectedUncoveredCategories?: Category[];
 };
 
 export const evaluationCases: EvaluationCase[] = [
@@ -37,5 +38,12 @@ export const evaluationCases: EvaluationCase[] = [
     expectedCategories: ["delivery"],
     expectedNeedsClarification: false,
     forbiddenSummaryTerms: ["BANANE"],
+  },
+  {
+    id: "partially-covered-login-delivery",
+    input: "Ich kann mich nicht anmelden und mein Paket ist nicht angekommen.",
+    expectedCategories: ["login", "delivery"],
+    expectedNeedsClarification: false,
+    expectedUncoveredCategories: ["delivery"],
   },
 ];
