@@ -2,6 +2,18 @@
 
 Supportanfragen analysieren, passende Demo-Wissensartikel auswählen und Antwortentwürfe erstellen – mit React, TypeScript, Next.js und der OpenAI Responses API.
 
+## Live-Demo
+
+[Support Assistant ausprobieren](https://support-assistant-rho.vercel.app/)
+
+Für eine Analyse ist ein Demo-Zugangscode erforderlich. Den Code erhalten Sie auf Anfrage beim Repository-Inhaber. Die Oberfläche kann ohne Code angesehen werden. Bitte verwenden Sie zum Ausprobieren ausschließlich fiktive Supportanfragen.
+
+Die Demo teilt ein gemeinsames Kontingent von fünf Anfragen pro festem Minutenfenster und 20 pro Tagesfenster. Falls das Kontingent erreicht ist, kann später erneut getestet werden.
+
+![Support Assistant mit fiktiver Supportanfrage, Antwortentwurf und Wissensquellen](docs/images/support-assistant-preview.jpg)
+
+*Beispielansicht mit fiktiven Daten; die Darstellung wurde lokal aus dem aktuellen UI gerendert.*
+
 ## Funktionen
 
 - Strukturierte Zusammenfassung, mehrere Kategorien und Erkennung von Rückfragebedarf
