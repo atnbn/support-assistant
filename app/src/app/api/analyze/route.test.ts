@@ -1,8 +1,12 @@
 import { beforeEach, expect, test, vi, afterEach } from "vitest";
 import { POST } from "./route";
 
-const { parseMock } = vi.hoisted(() => ({
+const { parseMock, checkDemoRateLimitMock } = vi.hoisted(() => ({
   parseMock: vi.fn(),
+  checkDemoRateLimitMock: vi.fn(),
+}));
+vi.mock("../../lib/demo-rate-limit", () => ({
+  checkDemoRateLimit: checkDemoRateLimitMock,
 }));
 
 vi.mock("openai", () => ({
@@ -12,6 +16,11 @@ vi.mock("openai", () => ({
 }));
 
 beforeEach(() => {
+  checkDemoRateLimitMock.mockReset();
+  checkDemoRateLimitMock.mockResolvedValue({
+    allowed: true,
+    retryAfterSeconds: 0,
+  });
   parseMock.mockReset();
   vi.stubEnv("DEMO_ACCESS_TOKEN", "test-code");
 });
@@ -236,5 +245,52 @@ test("verweigert Zugang ohne konfigurierten Demo-Code", async () => {
 
   expect(response.status).toBe(401);
   expect(data.error).toBe("Ein gültiger Demo-Zugangscode ist erforderlich.");
+  expect(parseMock).not.toHaveBeenCalled();
+});
+
+test("liefert 429 bei erreichtem Anfragelimit", async () => {
+  checkDemoRateLimitMock.mockResolvedValueOnce({
+    allowed: false,
+    retryAfterSeconds: 12,
+  });
+
+  const request = new Request("http://localhost/api/analyze", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-code",
+    },
+    body: JSON.stringify({
+      message: "Meine Bestellung wurde doppelt abgebucht.",
+    }),
+  });
+
+  const response = await POST(request);
+
+  expect(response.status).toBe(429);
+  expect(response.headers.get("Retry-After")).toBe("12");
+  expect(parseMock).not.toHaveBeenCalled();
+});
+
+test("liefert 503 bei ausgefallener Limit-Prüfung", async () => {
+  checkDemoRateLimitMock.mockRejectedValueOnce(
+    new Error("Simulierter Redis-Ausfall"),
+  );
+
+  const request = new Request("http://localhost/api/analyze", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-code",
+    },
+    body: JSON.stringify({
+      message: "Meine Bestellung wurde doppelt abgebucht.",
+    }),
+  });
+
+  const response = await POST(request);
+  const data = await response.json();
+  expect(response.status).toBe(503);
+  expect(data.error).toBe("Das Anfragelimit kann gerade nicht geprüft werden.");
   expect(parseMock).not.toHaveBeenCalled();
 });

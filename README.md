@@ -10,17 +10,18 @@ Supportanfragen analysieren, passende Demo-Wissensartikel auswählen und Antwort
 - Anzeige der bereitgestellten Quellen und fester Fallback ohne passende Artikel
 - Responsive Oberfläche mit Ladezuständen, Validierung und Tastaturbedienung
 - Automatisierte Funktionstests und bewusst aktivierbare Live-Evaluation
+- Demo-Zugangsschutz und gemeinsame Anfragebegrenzung mit Upstash Redis
 
 ## Lokal starten
 
-Voraussetzungen: Node.js ab 22.12 und npm. Für die KI-Analyse wird ein OpenAI-API-Schlüssel benötigt.
+Voraussetzungen: Node.js ab 22.12 und npm. Für die KI-Analyse werden ein OpenAI-API-Schlüssel, ein eigener Demo-Zugangscode und eine Upstash-Redis-Datenbank benötigt.
 
 ```sh
 cd app
 npm ci
 ```
 
-`app/.env.example` nach `app/.env.local` kopieren und den eigenen API-Schlüssel ausschließlich dort eintragen. Danach im App-Verzeichnis:
+`app/.env.example` nach `app/.env.local` kopieren und die Platzhalter für OpenAI, Demo-Zugang und Redis ausschließlich dort ersetzen. Danach im App-Verzeichnis:
 
 ```sh
 npm run dev

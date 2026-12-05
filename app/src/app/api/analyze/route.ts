@@ -3,7 +3,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { normalizeCategories } from "../../lib/normalize-categories";
 import { isDemoAuthorized } from "../../lib/demo-access";
-
+import { checkDemoRateLimit } from "../../lib/demo-rate-limit";
 const openai = new OpenAI();
 
 const analysisSchema = z.object({
@@ -37,6 +37,26 @@ export async function POST(request: Request) {
           "WWW-Authenticate": 'Bearer realm="support-demo"',
         },
       },
+    );
+  }
+  try {
+    const limit = await checkDemoRateLimit();
+
+    if (!limit.allowed) {
+      return Response.json(
+        { error: "Bitte versuche es später erneut." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(limit.retryAfterSeconds),
+          },
+        },
+      );
+    }
+  } catch {
+    return Response.json(
+      { error: "Das Anfragelimit kann gerade nicht geprüft werden." },
+      { status: 503 },
     );
   }
 

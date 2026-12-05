@@ -14,6 +14,7 @@ Eine Anwendung zur Bearbeitung von Supportanfragen mit React, TypeScript und Nex
 - Feste Rückfrage bei fehlenden Wissensartikeln
 - Eingabevalidierung mit einem Limit von 2000 Zeichen
 - Responsive Oberfläche mit Lade- und Fehlerzuständen
+- Demo-Zugangsschutz und gemeinsame Anfragebegrenzung mit Upstash Redis
 
 ## Technischer Aufbau
 
@@ -22,6 +23,7 @@ Eine Anwendung zur Bearbeitung von Supportanfragen mit React, TypeScript und Nex
 - OpenAI Responses API
 - Zod für strukturierte Ausgaben und Validierung
 - Vitest für automatisierte Tests
+- Upstash Redis und Ratelimit für gemeinsame Anfragezähler
 
 Die Modellaufrufe erfolgen serverseitig. Derzeit wird `gpt-4.1-mini` verwendet.
 
@@ -30,6 +32,7 @@ Die Modellaufrufe erfolgen serverseitig. Derzeit wird `gpt-4.1-mini` verwendet.
 - Node.js 22, mindestens Version 22.12
 - npm
 - OpenAI-API-Schlüssel mit verfügbarem API-Guthaben
+- Upstash-Redis-Datenbank mit REST-URL und REST-Token
 
 Die konkreten Abhängigkeiten sind in `package-lock.json` festgehalten.
 
@@ -48,13 +51,15 @@ Im selben Verzeichnis eine `.env.local` anlegen:
 ```env
 OPENAI_API_KEY=dein_api_schluessel
 DEMO_ACCESS_TOKEN=dein_zufaelliger_demo_zugangscode
+UPSTASH_REDIS_REST_URL=https://deine-datenbank.upstash.io
+UPSTASH_REDIS_REST_TOKEN=dein_redis_rest_token
 ```
 
-Die Datei ist von Git ausgeschlossen. API-Schlüssel und Demo-Zugangscode niemals veröffentlichen. Der OpenAI-API-Schlüssel wird ausschließlich serverseitig verwendet.
+Die Datei ist von Git ausgeschlossen. API-Schlüssel, Demo-Zugangscode und Redis-Token niemals veröffentlichen. OpenAI- und Redis-Zugangsdaten ausschließlich serverseitig verwenden; keine NEXT_PUBLIC_-Variablen dafür anlegen.
 
 Für Analysen ist ein Demo-Zugangscode erforderlich. Er wird im Formular eingegeben und serverseitig geprüft. Ohne konfigurierten oder passenden Code antwortet der Endpunkt mit Status 401. Der Demo-Code ist unabhängig vom OpenAI-API-Schlüssel.
 
-Für den lokalen Start beide Platzhalter durch eigene Werte ersetzen. Den Demo-Code später in das Zugangsfeld der Anwendung eingeben. Nach Änderungen an `.env.local` den Entwicklungsserver neu starten.
+Als Vorlage kann `.env.example` verwendet werden. Für den lokalen Start alle Platzhalter durch eigene Werte ersetzen. Den Demo-Code später in das Zugangsfeld der Anwendung eingeben. Nach Änderungen an `.env.local` den Entwicklungsserver neu starten.
 
 Entwicklungsserver starten:
 
@@ -63,6 +68,16 @@ npm run dev
 ```
 
 Die tatsächliche lokale Adresse steht im Terminal. Standardmäßig verwendet Next.js `http://localhost:3000`; bei belegtem Port kann sie abweichen.
+
+## Demo-Limits
+
+Nach erfolgreicher Zugangskontrolle prüft das Backend zwei gemeinsame Redis-Zähler: höchstens fünf zugelassene Anfragen pro festem 60-Sekunden-Fenster und 20 pro festem Tagesfenster. Alle Besucher teilen diese Limits; es sind keine Limits pro Person. Die Fenster sind nicht gleitend; das Tagesfenster entspricht nicht zwingend einem deutschen Kalendertag.
+
+Die Prüfung findet vor der Eingabevalidierung und den Modellaufrufen statt. Auch später als ungültig abgelehnte Eingaben verbrauchen daher Kontingent. Ein abgelehntes Tageslimit kann bereits einen Platz im Minutenfenster verbraucht haben.
+
+Bei erreichtem Limit antwortet die Route mit Status 429 und einem `Retry-After`-Header in Sekunden. Fehlen Redis-Zugangsdaten oder schlägt die Prüfung fehl, antwortet sie mit 503. Auch SDK-Timeouts führen zum Abbruch; es erfolgt kein Modellaufruf.
+
+Lokal und online teilen sich die Zähler, wenn dieselbe Redis-Datenbank verwendet wird. Für voneinander unabhängige Umgebungen getrennte Datenbanken verwenden. Die Begrenzung ist keine exakte Kostengrenze: Eine zugelassene Anfrage kann bis zu zwei Modellaufrufe auslösen.
 
 ## Ablauf einer Analyse
 
@@ -93,6 +108,7 @@ Die Auswahl erfolgt über Kategorien. Die Inhalte sind fiktive Demo-Hinweise und
 npm run lint
 npm run typecheck
 npm test
+npm run build
 ```
 
 Die automatisierten Tests prüfen unter anderem:
@@ -102,8 +118,9 @@ Die automatisierten Tests prüfen unter anderem:
 - Vergleich tatsächlicher Ergebnisse mit festgelegten Erwartungen
 - Erkennung fallbezogener verbotener Formulierungen
 - Auswahl von Wissensartikeln
+- Zugangskontrolle, Limit-Antworten und Redis-Timeouts mit gemockten Diensten
 
-Ohne `EVALUATION_ENDPOINT` werden die Live-Tests übersprungen. Die übrigen Tests benötigen keinen API-Schlüssel und verursachen keine API-Kosten.
+Ohne `EVALUATION_ENDPOINT` werden die Live-Tests übersprungen. Die übrigen Tests benötigen keine echten API-Schlüssel oder Redis-Verbindungen und verursachen keine API-Kosten.
 
 ## Live-Evaluation
 
@@ -145,7 +162,7 @@ try {
 
 ### Kosten
 
-Live-Tests verwenden die OpenAI-API und verursachen Kosten.
+Live-Tests verwenden die OpenAI-API und verursachen Kosten. Sie benötigen auch eine funktionierende Redis-Konfiguration und verbrauchen das gemeinsame Demo-Kontingent. Ein vollständiger Lauf umfasst derzeit fünf Analyseanfragen; bei kurz aufeinanderfolgenden Läufen kann die Route mit 429 antworten.
 
 Pro Prüffall erfolgt ein Analyseaufruf. Bei passenden Wissensartikeln kommt ein zweiter Modellaufruf für Handlungsempfehlung und Antwortentwurf hinzu.
 
