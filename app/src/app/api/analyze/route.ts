@@ -53,7 +53,11 @@ export async function POST(request: Request) {
         },
       );
     }
-  } catch {
+  } catch (error) {
+    console.error(
+      "Demo-Limit-Prüfung fehlgeschlagen:",
+      error instanceof Error ? error.message : "Unbekannter Fehler",
+    );
     return Response.json(
       { error: "Das Anfragelimit kann gerade nicht geprüft werden." },
       { status: 503 },
